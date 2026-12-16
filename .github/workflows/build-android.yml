@@ -12,11 +12,29 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Inspect Android files and docs
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install NDK and SDK tools
         run: |
-          echo "=== BUSCANDO ARCHIVOS DE ANDROID / GRADLE ==="
-          find . -maxdepth 4 \( -iname "*android*" -o -name "gradlew" -o -name "build.gradle*" -o -name "CMakeLists.txt" \)
-          echo "=== CONTENIDO DE DOCS ==="
-          ls -la docs/
-          echo "=== BUSCANDO MENCIONES A ANDROID EN README Y DOCS ==="
-          grep -rn -i "android" README.md docs/ || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Run Android dependencies script
+        run: |
+          chmod +x ./recomp/tools/android_deps.sh
+          ./recomp/tools/android_deps.sh
+
+      - name: Build Android APK
+        run: |
+          chmod +x ./recomp/tools/make_android_apk.sh
+          ./recomp/tools/make_android_apk.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMM2Recomp-Android
+          path: "**/*.apk"
