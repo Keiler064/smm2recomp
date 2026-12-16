@@ -30,7 +30,7 @@ jobs:
 
       - name: Build Android APK
         run: |
-          chmod +x ./recomp/tools/make_android_apk.sh
+          chmod +x \'./recomp/tools/ make\_android\_apk.sh "$ANDROID\_HOME"\
           ./recomp/tools/make_android_apk.sh
 
       - name: Upload APK
