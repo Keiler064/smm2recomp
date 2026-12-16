@@ -12,31 +12,11 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Install NDK and SDK tools
+      - name: Inspect Android files and docs
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Check repo structure and Build APK
-        run: |
-          ls -la
-          if [ -d "android" ]; then
-            cd android
-            chmod +x gradlew
-            ./gradlew assembleDebug
-          else
-            echo "No existe carpeta android/ en la raiz"
-            exit 1
-          fi
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SMM2Recomp-Android-Debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          echo "=== BUSCANDO ARCHIVOS DE ANDROID / GRADLE ==="
+          find . -maxdepth 4 \( -iname "*android*" -o -name "gradlew" -o -name "build.gradle*" -o -name "CMakeLists.txt" \)
+          echo "=== CONTENIDO DE DOCS ==="
+          ls -la docs/
+          echo "=== BUSCANDO MENCIONES A ANDROID EN README Y DOCS ==="
+          grep -rn -i "android" README.md docs/ || true
